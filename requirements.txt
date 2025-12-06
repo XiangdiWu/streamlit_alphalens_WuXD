@@ -1,18 +1,30 @@
-dolphindb==1.30.22.6
-empyrical==0.5.5
-fastcache==1.1.0
-ipython==8.12.2
-joblib==1.3.2
-matplotlib==3.7.4
+# Core dependencies
 numpy==1.24.3
 pandas==2.0.3
-plotly==5.18.0
-pyqlib==0.9.3
 scipy==1.12.0
+matplotlib==3.7.4
 seaborn==0.13.2
-six==1.16.0
-st_annotated_text==4.0.1
 statsmodels==0.14.0
+plotly==5.18.0
+
+# Streamlit components
 streamlit==1.30.0
+streamlit-aggrid==1.2.1
 streamlit_antd_components==0.3.2
+# streamlit_antd_components==0.2.5
 streamlit_lottie==0.0.5
+st_annotated_text==4.0.2
+
+# Financial analysis
+empyrical==0.5.5
+
+# Data sources and databases
+dolphindb==1.30.22.6
+jqdatasdk==1.9.2
+# pyqlib==0.9.3
+
+# Utilities
+joblib==1.3.2
+fastcache==1.1.0
+six==1.16.0
+ipython==8.12.2

@@ -32,11 +32,11 @@ def get_data_handler_config(loader: DataLoader):
     learn_processors: List = get_processor_params("learn_processors") 
     infer_processors: List = get_processor_params("infer_processors")
 
-    factor_names: List[str] = st.session_state["alphlens_params"]["factor_name"]
+    factor_names: List[str] = st.session_state["alphalens_params"]["factor_name"]
 
     if len(factor_names) > 1:
-        st.warning("分析模块仅分析单个因子,不能多选!", icon="warning")
+        st.warning("分析模块仅分析单个因子,不能多选!", icon="🚨")
 
-    start_dt, end_dt = st.session_state["alphlens_params"]["date_range"]
+    start_dt, end_dt = st.session_state["alphalens_params"]["date_range"]
 
     factor_data: pd.DataFrame = loader.get_factor_data(start_dt, end_dt, factor_names)

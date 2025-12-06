@@ -56,52 +56,43 @@ if "db_or_csv" not in st.session_state:
 
 with st.sidebar.container():
     st.subheader("Workflow")
-    kernel = sac.Tag("核心", color="purple", bordered=False)
-    menu = sac.menu(
-        [
-            sac.MenuItem("主页", icon="house"),
-            sac.MenuItem(
-                "多因子模块",
-                icon="buildings",
-                type="group",
-                children=[
-                    sac.MenuItem("因子分析", icon="compass", tag=kernel),
-                    sac.MenuItem("因子对比", icon="basket"),
-                    sac.MenuItem(
-                        "因子看板",
-                        icon="joystick",
-                        tag=sac.Tag("日度更新", color="green"),
-                    ),
-                ],
-            ),
-            sac.MenuItem(
-                "回测模块",
-                icon="bank",
-                type="group",
-                children=[
-                    sac.MenuItem("回测分析", icon="activity"),
-                ],
-            ),
-            sac.MenuItem(type="divider", disabled=True),
-            sac.MenuItem(
-                "reference",
-                icon="box-fill",
-                type="group",
-                children=[sac.MenuItem("设置", icon="setting")],
-            ),
-        ],
-        index=2,
-        format_func="title",
-        size="md",
-        open_all=True,
-    )
-
-    sac.tags(
-        [
+    
+    try:
+        # 尝试使用 sac 组件
+        menu = sac.menu([
+            sac.MenuItem("主页"),
+            sac.MenuItem("因子分析"),
+            sac.MenuItem("因子对比"),
+            sac.MenuItem("因子看板"),
+            sac.MenuItem("回测分析"),
+            sac.MenuItem("设置"),
+        ], index=1, format_func="title", size="md")
+        
+        sac.tags([
             sac.Tag("测试阶段 0.0.1"),
             sac.Tag("🧊", color="cyan"),
-        ]
-    )
+        ])
+        
+    except Exception as e:
+        st.error(f"sac 组件加载失败: {str(e)}")
+        # 回退到原生组件
+        st.markdown("**🔖 项目状态**")
+        st.markdown("📊 测试阶段 0.0.1 🧊")
+        
+        st.markdown("**📋 选择页面**")
+        menu = st.selectbox(
+            "导航菜单",
+            ["主页", "因子分析", "因子对比", "因子看板", "回测分析", "设置"],
+            index=1,
+            format_func=lambda x: {
+                "主页": "🏠 主页",
+                "因子分析": "🧭 因子分析", 
+                "因子对比": "⚖️ 因子对比",
+                "因子看板": "📊 因子看板",
+                "回测分析": "📈 回测分析",
+                "设置": "⚙️ 设置"
+            }[x]
+        )
 
 with st.container():
     loader = Loader(st.session_state["db_or_csv"])

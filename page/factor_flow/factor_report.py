@@ -11,7 +11,7 @@ from typing import Dict, List, Tuple
 
 import pandas as pd
 import streamlit as st
-import streamlit_antd_components as sac
+# import streamlit_antd_components as sac  # 暂时禁用，使用原生组件替代
 
 # from alphalens.streamit_tears import create_full_tear_sheet
 # from streamlit_utils.tear import create_full_tear_sheet
@@ -22,22 +22,22 @@ from joblib import Parallel, delayed
 
 from ..utils import capture_warnings, exception_catcher
 
-if "alphlens_params" not in st.session_state:
-    st.session_state["alphlens_params"] = {}
+if "alphalens_params" not in st.session_state:
+    st.session_state["alphalens_params"] = {}
 
 
 def get_input_factor_name():
-    if "alphlens_params" not in st.session_state:
-        raise ValueError("st.session_state中不存在alphlens_params关键字")
+    if "alphalens_params" not in st.session_state:
+        raise ValueError("st.session_state中不存在alphalens_params关键字")
 
-    return st.session_state["alphlens_params"].get("factor_name", None)
+    return st.session_state["alphalens_params"].get("factor_name", None)
 
 
 def prepare_params(loader) -> Dict:
-    if "alphlens_params" not in st.session_state:
-        raise ValueError("st.session_state中不存在alphlens_params关键字")
+    if "alphalens_params" not in st.session_state:
+        raise ValueError("st.session_state中不存在alphalens_params关键字")
 
-    params = st.session_state["alphlens_params"]
+    params = st.session_state["alphalens_params"]
 
     start_dt, end_dt = params["date_range"]
     factor_names: List[str] = get_input_factor_name()
@@ -122,8 +122,8 @@ def fetch_factor_data(loader: Loader, mult: bool = False) -> FactorAnalyzer:
 @exception_catcher
 def factor_report(loader: Loader):
     if (
-        st.session_state.get("alphlens_params", None) is None
-        or st.session_state["alphlens_params"].get("factor_name", None) is None
+        st.session_state.get("alphalens_params", None) is None
+        or st.session_state["alphalens_params"].get("factor_name", None) is None
     ):
         st.warning("请先选择因子!", icon="🚨")
         st.stop()
@@ -138,7 +138,7 @@ def factor_report(loader: Loader):
 
     status_placeholder.empty()
 
-    factor_name: List[str] = st.session_state["alphlens_params"].get("factor_name")
+    factor_name: List[str] = st.session_state["alphalens_params"].get("factor_name")
 
     if isinstance(factor_name, list) & len(factor_name) > 0:
         factor_name: str = factor_name[0]

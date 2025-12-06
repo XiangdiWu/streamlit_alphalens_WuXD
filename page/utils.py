@@ -13,7 +13,7 @@ import warnings
 from typing import Dict, List, Tuple
 
 import streamlit as st
-import streamlit_antd_components as sac
+# import streamlit_antd_components as sac  # 暂时禁用，使用原生组件替代
 from streamlit_lottie import st_lottie
 
 
@@ -42,13 +42,7 @@ def capture_warnings(func):
             warnings.simplefilter("always")
             result = func(*args, **kwargs)
             for warning in caught_warnings:
-                sac.alert(
-                    message="Alphalens Alert Message",
-                    description=str(warning.message),
-                    banner=True,
-                    icon="🙊",
-                    closable=True,
-                )
+                st.warning(f"⚠️ {str(warning.message)}")
 
         return result
 
@@ -61,13 +55,7 @@ def exception_catcher(func):
             return func(*args, **kwargs)
         except Exception as e:
            
-            sac.alert(
-                    label="Alphalens Alert Message",
-                    description=str(f"Caught an exception in {func.__name__}: {str(e)}"),
-                    banner=True,
-                    icon="🙊",
-                    closable=False,
-                )
+            st.error(f"❌ 在 {func.__name__} 中捕获异常: {str(e)}")
             st.stop()
             
     return wrapper

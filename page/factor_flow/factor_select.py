@@ -14,9 +14,8 @@ from streamlit_utils.utils import datetime2str
 from ..utils import view_alphalens_params
 from annotated_text import annotated_text
 
-
-if "alphlens_params" not in st.session_state:
-    st.session_state["alphlens_params"] = {}
+if "alphalens_params" not in st.session_state:
+    st.session_state["alphalens_params"] = {}
 
 
 # Step 1: 因子选择
@@ -28,12 +27,12 @@ def factor_selector(factor_names: List[str]):
 
     st.header("🧬因子选择")
 
-    with st.form("alphalens_params"):
+    with st.form("alphalens_params_form"):
 
         st.subheader("🪢选择所需因子", divider="gray")
 
         sel_factors: List[str] = st.multiselect(
-            "选择因子", factor_names, default=factor_names[0], help="选择所需因子一个或多个"
+            "选择因子", factor_names, default=factor_names[0] if factor_names else [], help="选择所需因子一个或多个"
         )
 
         st.subheader("⚙️Alphalens参数设置", divider="gray")
@@ -69,12 +68,12 @@ def factor_selector(factor_names: List[str]):
 
         if submitted:
             # 转换数据格式
-            data_range: Tuple[str, str] = tuple(
+            data_range = tuple(
                 datetime2str(data_range, "%Y-%m-%d").tolist()
             )
-            quantiles: int = int(quantiles)
-            periods: Tuple[int] = tuple(map(int, periods.split(",")))
-            max_loss: float = float(max_loss)
+            quantiles = int(quantiles)
+            periods = tuple(map(int, periods.split(",")))
+            max_loss = float(max_loss)
 
             alphalens_params: Dict = {
                 "factor_name": sel_factors,
@@ -84,6 +83,6 @@ def factor_selector(factor_names: List[str]):
                 "max_loss": max_loss,
             }
 
-            st.session_state["alphlens_params"] = alphalens_params
+            st.session_state["alphalens_params"] = alphalens_params
 
             annotated_text(view_alphalens_params(alphalens_params))

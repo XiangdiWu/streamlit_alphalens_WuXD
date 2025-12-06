@@ -154,9 +154,8 @@ def plot_ic_ts(ic: Union[pd.Series, pd.DataFrame]) -> List[go.Figure]:
             "font": {"size": 20},
         },
         yaxis=dict(
-            title="IC",
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text="IC", font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
         showlegend=True,
         hovermode="x unified",
@@ -354,9 +353,8 @@ def plot_returns_bar(mean_ret_by_q: pd.DataFrame) -> go.Figure:
             "font": {"size": 20},
         },
         yaxis=dict(
-            title=QRETURNBAR.get("YLABEL"),
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text=QRETURNBAR.get("YLABEL"), font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
     )
 
@@ -483,9 +481,8 @@ def plot_quantile_returns_violin(
             "font": {"size": 20},
         },
         yaxis=dict(
-            title=QRETURNVIOLIN.get("YLABEL"),
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text=QRETURNVIOLIN.get("YLABEL"), font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
         legend_title_text="forward_periods",
     )
@@ -817,9 +814,8 @@ def plot_cumulative_returns(
             "font": {"size": 20},
         },
         yaxis=dict(
-            title=CUMRET.get("YLABEL"),
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text=CUMRET.get("YLABEL"), font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
     )
     fig.add_shape(
@@ -949,9 +945,8 @@ def plot_cumulative_returns_by_quantile(
             "font": {"size": 20},
         },
         yaxis=dict(
-            title=CUMRETQ.get("YLABEL"),
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text=CUMRETQ.get("YLABEL"), font=dict(size=16)),
+            tickfont=dict(size=14),
             type="log",
         ),
     )
@@ -1234,9 +1229,8 @@ def plot_cumulative_ic_ts(ic: pd.DataFrame) -> go.Figure:
             "font": {"size": 20},
         },
         yaxis=dict(
-            title="Cumulative IC",
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text="Cumulative IC", font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
         xaxis_tickformat="%Y-%m-%d",
         hovermode="x unified",

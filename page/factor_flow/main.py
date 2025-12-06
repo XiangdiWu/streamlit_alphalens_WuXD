@@ -70,7 +70,7 @@ def main(params: Dict):
         factor_selector(params["factor_names"])
 
     elif step == "step 2":
-        if st.session_state["alphlens_params"]:
+        if st.session_state["alphalens_params"]:
             factor_preprocess()
 
         else:

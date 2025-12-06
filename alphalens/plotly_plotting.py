@@ -120,9 +120,8 @@ def plot_returns_bar(mean_ret_by_q: pd.DataFrame) -> go.Figure:
             "font": {"size": 20},
         },
         yaxis=dict(
-            title="Mean Return (bps)",
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text="Mean Return (bps)", font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
     )
 
@@ -246,9 +245,8 @@ def plot_quantile_returns_violin(
             "font": {"size": 20},
         },
         yaxis=dict(
-            title="Return (bps)",
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text="Return (bps)", font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
         legend_title_text="forward_periods",
     )
@@ -310,9 +308,8 @@ def plot_cumulative_returns(
             "font": {"size": 20},
         },
         yaxis=dict(
-            title="Cumulative Returns",
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text="Cumulative Returns", font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
     )
     fig.add_shape(
@@ -403,9 +400,8 @@ def plot_cumulative_returns_by_quantile(
             "font": {"size": 20},
         },
         yaxis=dict(
-            title="Log Cumulative Returns",
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text="Log Cumulative Returns", font=dict(size=16)),
+            tickfont=dict(size=14),
             type="log",
         ),
     )
@@ -583,9 +579,8 @@ def plot_ic_ts(ic: Union[pd.Series, pd.DataFrame]) -> List[go.Figure]:
             "font": {"size": 20},
         },
         yaxis=dict(
-            title="IC",
-            titlefont_size=16,
-            tickfont_size=14,
+            title=dict(text="IC", font=dict(size=16)),
+            tickfont=dict(size=14),
         ),
         showlegend=True,
         hovermode="x unified",

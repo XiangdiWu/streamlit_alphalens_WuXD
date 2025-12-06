@@ -10,7 +10,7 @@ Description:
 import pandas as pd
 import streamlit as st
 from st_aggrid import AgGrid, JsCode
-import streamlit_antd_components as sac
+import streamlit_antd_components as sac  # 暂时禁用，使用原生组件替代
 from ..utils import local_json_lottie
 
 # Sparkline的tooltip渲染器
@@ -292,10 +292,10 @@ def show_factor_board_table(table: pd.DataFrame) -> None:
     AgGrid(
         table,
         gridOptions=gridOptions,
-        #width="100%",
+        width="100%",
         fit_columns_on_grid_load=True,
         allow_unsafe_jscode=True,
-        # enable_enterprise_modules=True,
+        enable_enterprise_modules=True,
     )
 
 
@@ -309,15 +309,18 @@ def board_table():
     
     local_json_lottie("page/img/moon.json", height=200)
     st.header("因子看板")
-    sac.alert(
-        label="**Highlight**",
-        description=f"""{icon('1-circle')} `选择周期`后,因子看板会自动更新.
-    {icon('2-circle')} 因子看板数据在每日23:00更新.
-    {icon('3-circle')} 主要用于监控因子的表现, 以及因子的趋势.
-    {icon('4-circle')} 因子看板数据来源于`因子分析`模块.
-    """,
-        color="pink",
-        icon="emoji-smile",
+    st.warning(
+        f"""**Highlight**
+        
+1️⃣ 选择周期后,因子看板会自动更新.
+
+2️⃣ 因子看板数据在每日23:00更新.
+
+3️⃣ 主要用于监控因子的表现, 以及因子的趋势.
+
+4️⃣ 因子看板数据来源于因子分析模块.
+        """,
+        icon="❗️"
     )
     test_df: pd.DataFrame = pd.read_pickle("data/factor_board.pkl").reset_index()
     period = st.selectbox("选择周期", ("period_1", "period_5", "period_10"), index=0)

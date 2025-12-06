@@ -46,7 +46,7 @@ def update_session_state(key, value):
 
 
 def split_timeseries():
-    start_dt, end_dt = pd.to_datetime(st.session_state["alphlens_params"]["date_range"])
+    start_dt, end_dt = pd.to_datetime(st.session_state["alphalens_params"]["date_range"])
     all_days:pd.DatetimeIndex = pd.date_range(start_dt, end_dt, freq="D")
 
     fit_end_time = all_days[int(len(all_days) * 0.6)].date()

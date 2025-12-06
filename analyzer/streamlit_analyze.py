@@ -30,17 +30,33 @@ from .utils import convert_to_forward_returns_columns, ensure_tuple
 
 
 def plotting_by_streamlit(
-    figs: go.Figure, use_container_width: bool = True, theme: str = "streamlit"
+    figs: go.Figure, use_container_width: bool = True, theme: str = "streamlit", key_prefix: str = "chart"
 ):
+    import hashlib
+    import json
+    
     if not isinstance(figs, (list, tuple)):
         figs: List[go.Figure] = [figs]
-    for fig in figs:
-        st.plotly_chart(fig, use_container_width=use_container_width, theme=theme)
+    
+    for i, fig in enumerate(figs):
+        # 生成唯一key，基于图表内容和配置
+        fig_data = {
+            'data': fig.data if hasattr(fig, 'data') else [],
+            'layout': fig.layout if hasattr(fig, 'layout') else {},
+            'config': fig.config if hasattr(fig, 'config') else {}
+        }
+        fig_hash = hashlib.md5(json.dumps(fig_data, sort_keys=True, default=str).encode()).hexdigest()[:8]
+        unique_key = f"{key_prefix}_{fig_hash}_{i}"
+        
+        st.plotly_chart(fig, use_container_width=use_container_width, theme=theme, key=unique_key)
 
 
 def plottling_in_gride(
-    figs: go.Figure, use_container_width: bool = True, cols: int = 3
+    figs: go.Figure, use_container_width: bool = True, cols: int = 3, key_prefix: str = "grid_chart"
 ):
+    import hashlib
+    import json
+    
     if not isinstance(figs, (list, tuple)):
         figs: List[go.Figure] = [figs]
 
@@ -49,6 +65,7 @@ def plottling_in_gride(
             len(figs) // cols + 1 if len(figs) % cols != 0 else len(figs) // cols
         )
         figs_iter = iter(figs)
+        chart_index = 0
         for _ in range(rows):
             streamlit_cols = st.columns(cols)
 
@@ -57,10 +74,21 @@ def plottling_in_gride(
                     fig = next(figs_iter)
                 except StopIteration:
                     break
-                col.plotly_chart(fig, use_container_width=use_container_width)
+                    
+                # 生成唯一key，基于图表内容和位置
+                fig_data = {
+                    'data': fig.data if hasattr(fig, 'data') else [],
+                    'layout': fig.layout if hasattr(fig, 'layout') else {},
+                    'config': fig.config if hasattr(fig, 'config') else {}
+                }
+                fig_hash = hashlib.md5(json.dumps(fig_data, sort_keys=True, default=str).encode()).hexdigest()[:8]
+                unique_key = f"{key_prefix}_{fig_hash}_{chart_index}"
+                
+                col.plotly_chart(fig, use_container_width=use_container_width, key=unique_key)
+                chart_index += 1
 
     else:
-        plotting_by_streamlit(figs, use_container_width=use_container_width)
+        plotting_by_streamlit(figs, use_container_width=use_container_width, key_prefix=key_prefix)
 
 
 class FactorAnalyzer(object):
@@ -1376,11 +1404,12 @@ class FactorAnalyzer(object):
             self.plot_quantile_returns_bar(
                 by_group=False, demeaned=demeaned, group_adjust=group_adjust
             ),
+            key_prefix="quantile_returns_bar"
         )
         
         st.markdown("**因子值分布图**")
 
-        plotting_by_streamlit(self.plot_factor_distribution())
+        plotting_by_streamlit(self.plot_factor_distribution(), key_prefix="factor_distribution")
 
         with st.container():
             col3, col4 = st.columns(2)
@@ -1433,35 +1462,40 @@ class FactorAnalyzer(object):
         plotting_by_streamlit(
             self.plot_quantile_returns_bar(
                 by_group=False, demeaned=demeaned, group_adjust=group_adjust
-            )
+            ),
+            key_prefix="returns_quantile_bar"
         )
 
         st.markdown("**因子值加权组合每日累积收益图**")
         plottling_in_gride(
             self.plot_cumulative_returns(
                 period=None, demeaned=demeaned, group_adjust=group_adjust
-            )
+            ),
+            key_prefix="cumulative_returns"
         )
 
         st.markdown("**分位数每日累积收益图**")
         plottling_in_gride(
             self.plot_cumulative_returns_by_quantile(
                 period=None, demeaned=demeaned, group_adjust=group_adjust
-            )
+            ),
+            key_prefix="cumulative_returns_by_quantile"
         )
 
         st.markdown("**做多最大分位数做空最小分位数组合每日累积收益图**")
         plottling_in_gride(
             self.plot_top_down_cumulative_returns(
                 period=None, demeaned=demeaned, group_adjust=group_adjust
-            )
+            ),
+            key_prefix="top_down_cumulative_returns"
         )
 
         st.markdown("**高分位减最低分位收益图**")
         plotting_by_streamlit(
             self.plot_mean_quantile_returns_spread_time_series(
                 demeaned=demeaned, group_adjust=group_adjust
-            )
+            ),
+            key_prefix="quantile_returns_spread"
         )
 
         # TODO:尚未实现
@@ -1474,7 +1508,8 @@ class FactorAnalyzer(object):
         plotting_by_streamlit(
             self.plot_quantile_returns_violin(
                 demeaned=demeaned, group_adjust=group_adjust
-            )
+            ),
+            key_prefix="quantile_returns_violin"
         )
 
     def create_information_tear_sheet(self, group_adjust=False, by_group=False):
@@ -1489,18 +1524,18 @@ class FactorAnalyzer(object):
         - False: 画月度信息比率(IC)图
         """
 
-        plotting_by_streamlit(self.plot_ic_ts(group_adjust=group_adjust, method=None))
+        plotting_by_streamlit(self.plot_ic_ts(group_adjust=group_adjust, method=None), key_prefix="ic_ts")
 
-        plotting_by_streamlit(self.plot_cumulative_ic_ts(group_adjust=group_adjust))
+        plotting_by_streamlit(self.plot_cumulative_ic_ts(group_adjust=group_adjust), key_prefix="cumulative_ic_ts")
 
-        plottling_in_gride(self.plot_ic_qq(group_adjust=group_adjust))
+        plottling_in_gride(self.plot_ic_qq(group_adjust=group_adjust), key_prefix="ic_qq")
 
         # TODO:尚未实现
         # if by_group:
         #     self.plot_ic_by_group(group_adjust=group_adjust, method=None)
         # else:
         #     self.plot_monthly_ic_heatmap(group_adjust=group_adjust)
-        plottling_in_gride(self.plot_monthly_ic_heatmap(group_adjust=group_adjust))
+        plottling_in_gride(self.plot_monthly_ic_heatmap(group_adjust=group_adjust), key_prefix="ic_heatmap")
 
     def create_turnover_tear_sheet(self, turnover_periods=None):
         """因子换手率分析
@@ -1524,11 +1559,12 @@ class FactorAnalyzer(object):
         st.markdown("**最高最低分位换手率**")
 
         plottling_in_gride(
-            self.plot_top_bottom_quantile_turnover(periods=turnover_periods)
+            self.plot_top_bottom_quantile_turnover(periods=turnover_periods),
+            key_prefix="top_bottom_turnover"
         )
 
         st.markdown("**因子自相关图**")
-        plottling_in_gride(self.plot_factor_auto_correlation(periods=turnover_periods))
+        plottling_in_gride(self.plot_factor_auto_correlation(periods=turnover_periods), key_prefix="factor_autocorr")
 
     def create_event_returns_tear_sheet(
         self, avgretplot=(5, 15), demeaned=False, group_adjust=False, std_bar=True
@@ -1560,7 +1596,8 @@ class FactorAnalyzer(object):
                 std_bar=False,
                 demeaned=demeaned,
                 group_adjust=group_adjust,
-            )
+            ),
+            key_prefix="avg_cumulative_return"
         )
 
         if std_bar:
@@ -1572,7 +1609,8 @@ class FactorAnalyzer(object):
                     std_bar=True,
                     demeaned=demeaned,
                     group_adjust=group_adjust,
-                )
+                ),
+                key_prefix="avg_cumulative_return_std"
             )
 
     def plot_disable_chinese_label(self):
