@@ -52,7 +52,7 @@ def plotting_by_streamlit(
 
 
 def plottling_in_gride(
-    figs: go.Figure, use_container_width: bool = True, cols: int = 3, key_prefix: str = "grid_chart"
+    figs: go.Figure, use_container_width: bool = True, cols: int = 1, key_prefix: str = "grid_chart"
 ):
     import hashlib
     import json
@@ -1528,7 +1528,7 @@ class FactorAnalyzer(object):
 
         plotting_by_streamlit(self.plot_cumulative_ic_ts(group_adjust=group_adjust), key_prefix="cumulative_ic_ts")
 
-        plottling_in_gride(self.plot_ic_qq(group_adjust=group_adjust), key_prefix="ic_qq")
+        plottling_in_gride(self.plot_ic_qq(group_adjust=group_adjust), cols=3, key_prefix="ic_qq")
 
         # TODO:尚未实现
         # if by_group:

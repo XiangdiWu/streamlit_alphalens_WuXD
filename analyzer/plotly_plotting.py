@@ -579,7 +579,14 @@ def plot_mean_quantile_returns_spread_time_series(
     # 设置图表布局
     ylim: float = np.nanpercentile(abs(mean_returns_spread_bps.values), 95)
     fig.update_layout(
-        title=title,
+        title={
+            "text": title,
+            "y": 0.9,
+            "x": 0.5,
+            "xanchor": "center",
+            "yanchor": "top",
+            "font": {"size": 20},
+        },
         xaxis_title="",
         yaxis_title=QRETURNTS.get("YLABEL"),
         yaxis=dict(range=[-ylim, ylim]),
@@ -855,7 +862,14 @@ def plot_top_down_cumulative_returns(
     )
 
     fig.update_layout(
-        title=TDCUMRET.get("TITLE").format(period),
+        title={
+            "text": TDCUMRET.get("TITLE").format(period),
+            "y": 0.9,
+            "x": 0.5,
+            "xanchor": "center",
+            "yanchor": "top",
+            "font": {"size": 20},
+        },
         xaxis_title="",
         yaxis_title=TDCUMRET.get("YLABEL"),
         autosize=False,
