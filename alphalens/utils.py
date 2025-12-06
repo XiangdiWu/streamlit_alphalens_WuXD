@@ -287,9 +287,9 @@ def compute_forward_returns(factor,
 
     for period in sorted(periods):
         if cumulative_returns:
-            returns = prices.pct_change(period)
+            returns = prices.pct_change(period, fill_method=None)
         else:
-            returns = prices.pct_change()
+            returns = prices.pct_change(fill_method=None)
 
         forward_returns = \
             returns.shift(-period).reindex(factor_dateindex)

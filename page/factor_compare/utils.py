@@ -125,12 +125,10 @@ def calc_metric(fa, method: str) -> pd.DataFrame:
         "factor_returns": "cumulative_returns",
         "top_bottom": "top_down_cumulative_returns",
     }
-
     if method == "factor_returns":
-        factor_returns: pd.DataFrame = getattr(fa, method_dict[method]).pct_change()
+        factor_returns: pd.DataFrame = getattr(fa, method_dict[method]).pct_change(fill_method=None)
     else:
-        factor_returns: pd.DataFrame = getattr(fa, method_dict[method]).pct_change()
-
+        factor_returns: pd.DataFrame = getattr(fa, method_dict[method]).pct_change(fill_method=None)
     metric_df: pd.DataFrame = pd.DataFrame(
         columns=[
             "AnnualVolatility",

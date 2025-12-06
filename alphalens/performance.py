@@ -1116,7 +1116,7 @@ def create_pyfolio_input(factor_data,
                                         quantiles,
                                         groups)
     cumrets = cumrets.resample('1D').last().fillna(method='ffill')
-    returns = cumrets.pct_change().fillna(0)
+    returns = cumrets.pct_change(fill_method=None).fillna(0)
 
     #
     # Build positions. As pyfolio asks for daily position we have to resample
@@ -1157,7 +1157,7 @@ def create_pyfolio_input(factor_data,
                                                    equal_weight=True)
         benchmark_rets = benchmark_rets.resample(
             '1D').last().fillna(method='ffill')
-        benchmark_rets = benchmark_rets.pct_change().fillna(0)
+        benchmark_rets = benchmark_rets.pct_change(fill_method=None).fillna(0)
         benchmark_rets.name = 'benchmark'
     else:
         benchmark_rets = None

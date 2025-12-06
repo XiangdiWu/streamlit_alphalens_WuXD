@@ -143,7 +143,7 @@ def compute_forward_returns(
 
     for period in periods:
         delta: pd.DataFrame = (
-            prices.pct_change(period).shift(-period).reindex(factor_dateindex)
+            prices.pct_change(period, fill_method=None).shift(-period).reindex(factor_dateindex)
         )
         forward_returns["period_{p}".format(p=period)] = delta.stack()
 
@@ -415,7 +415,7 @@ def common_start_returns(
     if cumulative:
         returns = prices
     else:
-        returns = prices.pct_change(axis=0)
+        returns = prices.pct_change(axis=0, fill_method=None)
 
     all_returns = []
 
