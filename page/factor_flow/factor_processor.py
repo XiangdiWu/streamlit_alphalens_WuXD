@@ -127,7 +127,8 @@ def create_processor_input_selector(processor_name: str):
 # Step 2: 因子预处理
 def factor_preprocess():
     st.header("🧰因子预处理")
-    st.info("此部分是可选项,如果不设置则不对原始因子进行处理.", icon="ℹ️")
+    st.info("此部分是可选项,如果不设置则不对原始因子进行处理." \
+"如果设置了处理器,则会对原始因子进行处理,处理器的设置请参考项目README.md文档", icon="ℹ️")
 
     st.subheader("📝训练\测试集的划分" ,divider="gray")
 

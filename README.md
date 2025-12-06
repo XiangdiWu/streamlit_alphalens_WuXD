@@ -85,6 +85,15 @@ DB_CONN = {
 
 ![step2.png](https://github.com/hugo2046/streamlit_alphalens/blob/main/img/step2.png?raw=true)
 
+因子预处理推荐方案：
+
+| 场景     | 推理处理器选择          | 学习处理器选择                               |
+| ------ | ---------------- | ------------------------------------- |
+| 简单因子   | ZScoreNorm       | DropnaProcessor + ZScoreNorm          |
+| 有缺失值   | ZScoreNorm       | DropnaProcessor + Fillna + ZScoreNorm |
+| 需要行业中性 | RobustZScoreNorm | CSZFillna + CSZScoreNorm + CSRankNorm |
+| 异常值多   | RobustZScoreNorm | ProcessInf + RobustZScoreNorm
+
 ![step4_a.png](https://github.com/hugo2046/streamlit_alphalens/blob/main/img/step4_a.png?raw=true)
 
 ![step4_b.png](https://github.com/hugo2046/streamlit_alphalens/blob/main/img/step4_b.png?raw=true)

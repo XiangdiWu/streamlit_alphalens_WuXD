@@ -19,18 +19,29 @@ from analyzer.streamlit_analyze import FactorAnalyzer
 def merge_table(dfs: Dict, axis: int = 1) -> pd.DataFrame:
     new_df: List[pd.DataFrame] = []
     for k, df in dfs.items():
-        sorted_columns: pd.Index = sorted(
-            df.columns, key=lambda x: int(x.split("_")[1])
-        )
+        # 先按数字部分排序列名，保持原始列顺序
+        sorted_columns: pd.Index = sorted(df.columns, key=lambda x: int(re.search(r"\d+", str(x)).group()))
         df: pd.DataFrame = df[sorted_columns]
+        # 先把因子名作为第一层，多层列在 concat 后会 swap
         df.columns = pd.MultiIndex.from_product([[k], df.columns])
         new_df.append(df)
 
-    all_df: pd.DataFrame = (
-        pd.concat(new_df, axis=axis).swaplevel(axis=axis).sort_index(axis=axis)
-    )
-    all_df.columns.names = ["Period:", "factorName:"]
+    all_df: pd.DataFrame = pd.concat(new_df, axis=axis).swaplevel(axis=axis)
 
+    # 将 Period 层的字符串（如 "period_10"）转换为整数（10），然后按数值排序
+    level0 = all_df.columns.get_level_values(0)
+    level1 = all_df.columns.get_level_values(1)
+    try:
+        level0_ints = [int(re.search(r"\d+", str(p)).group()) for p in level0]
+        tuples = list(zip(level0_ints, level1))
+        all_df.columns = pd.MultiIndex.from_tuples(tuples, names=["Period", "factorName"])
+        all_df = all_df.sort_index(axis=axis)
+    except Exception:
+        # 若解析失败，退回原来的排序
+        all_df = all_df.sort_index(axis=axis)
+        all_df.columns.names = ["Period:", "factorName:"]
+
+    # 保持兼容旧的列名显示（可选）：如果需要显示原始字符串名，后续可映射回去
     return all_df
 
 

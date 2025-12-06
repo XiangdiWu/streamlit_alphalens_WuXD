@@ -18,8 +18,8 @@ from ..factor_flow.factor_report import fetch_factor_data
 from ..factor_flow.factor_select import factor_selector
 from .utils import get_factor_board, merge_table
 
-if "alphlens_params" not in st.session_state:
-    st.session_state["alphlens_params"] = {}
+if "alphalens_params" not in st.session_state:
+    st.session_state["alphalens_params"] = {}
 
 
 def show_board(analyze_dict: Dict,sel_period:Union[int,str]) -> None:
@@ -106,11 +106,15 @@ def show_table(analyze_dict: Dict,sel_period:Union[str,int]) -> None:
 
 def mult_factor_report(loader: Loader) -> FactorAnalyzer:
     if (
-        st.session_state.get("alphlens_params", None) is None
-        or st.session_state["alphlens_params"].get("factor_name", None) is None
+        st.session_state.get("alphalens_params", None) is None
+        or st.session_state["alphalens_params"].get("factor_name", None) is None
     ):
         st.warning("请先选择因子!", icon="🚨")
         st.stop()
+
+    # 调试信息
+    selected_factors = st.session_state["alphalens_params"].get("factor_name", [])
+    st.info(f"正在分析的因子: {selected_factors}")
 
     status_placeholder = st.empty()
 
@@ -122,8 +126,14 @@ def mult_factor_report(loader: Loader) -> FactorAnalyzer:
     status_placeholder.empty()
     st.toast("分析完毕!", icon="🎉")
     
+    # 调试信息
+    st.success(f"完成分析，共分析了 {len(analyze_dict)} 个因子")
+    
     board: pd.DataFrame = get_factor_board(analyze_dict).reset_index()
     period: List[str] = board["Period"].unique().tolist()
+    
+    # 调试信息
+    st.write(f"可用周期: {period}")
 
     sel_period: str = st.selectbox(
         "选择所需查看的周期", ["All"] + period, index=1, key="SelBoradPeriod"
