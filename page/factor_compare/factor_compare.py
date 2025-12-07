@@ -27,11 +27,37 @@ def show_board(analyze_dict: Dict,sel_period:Union[int,str]) -> None:
         return np.where(v.values > 0, "color:red;", "color:green;")
 
     # 画时序
-
     board: pd.DataFrame = get_factor_board(analyze_dict).reset_index()
 
     if sel_period == "All":
-        query_board: pd.DataFrame = board
+        # 按FactorName分组，然后在每个FactorName组内按Period数字部分排序
+        def sort_periods(x):
+            import re
+            match = re.search(r"(\d+)", str(x))
+            return int(match.group()) if match else 0
+        
+        try:
+            # 先获取所有因子名和周期
+            factor_names = board['FactorName'].unique()
+            periods = board['Period'].unique()
+            sorted_periods = sorted(periods, key=sort_periods)
+            
+            # 创建排序后的DataFrame
+            sorted_rows = []
+            for factor_name in factor_names:
+                for period in sorted_periods:
+                    period_data = board[(board['FactorName'] == factor_name) & (board['Period'] == period)]
+                    if not period_data.empty:
+                        sorted_rows.append(period_data)
+            
+            if sorted_rows:
+                query_board = pd.concat(sorted_rows, ignore_index=True)
+            else:
+                query_board = board
+                
+        except (TypeError, KeyError):
+            # 如果排序失败，使用原始数据
+            query_board = board
     else:
         query_board: pd.DataFrame = board.query(f"Period == '{sel_period}'")
 
@@ -63,6 +89,7 @@ def show_board(analyze_dict: Dict,sel_period:Union[int,str]) -> None:
         .format("{:.3%}", subset=subset[:-2])
         .format("{:.3}", subset=subset[-2:]),
         column_config=column_config,
+        hide_index=True,
     )
 
 
@@ -79,14 +106,41 @@ def show_table(analyze_dict: Dict,sel_period:Union[str,int]) -> None:
         for k, factor_analyze in analyze_dict.items():
             dfs[k] = getattr(factor_analyze, table_method)(make_pretty=False)
 
-        all_factor_frame: pd.DataFrame = merge_table(dfs)
+        all_factor_frame: pd.DataFrame = merge_table(dfs, sel_period)
         all_factor_frame: pd.DataFrame = all_factor_frame.stack(level=0)
         all_factor_frame.index.names = ["Metric", "Period"]
-
+        
         if sel_period == "All":
-            query_board: pd.DataFrame = all_factor_frame
+            # All情况：先按Metric分组，然后在每个Metric组内按Period数字部分排序
+            def sort_periods(x):
+                import re
+                match = re.search(r"(\d+)", str(x))
+                return int(match.group()) if match else 0
+            
+            try:
+                # 获取所有Metric和Period
+                metrics = all_factor_frame.index.get_level_values('Metric').unique()
+                periods = all_factor_frame.index.get_level_values('Period').unique()
+                sorted_periods = sorted(periods, key=sort_periods)
+                
+                # 创建新的MultiIndex，确保Metric分组，Period在组内排序
+                new_index = pd.MultiIndex.from_product(
+                    [metrics, sorted_periods], 
+                    names=['Metric', 'Period']
+                )
+                
+                # 重新索引DataFrame
+                query_board = all_factor_frame.reindex(new_index)
+                
+            except (TypeError, KeyError):
+                # 如果排序失败，使用原始数据
+                query_board = all_factor_frame
         else:
+            # 单个Period情况：直接过滤
             query_board: pd.DataFrame = all_factor_frame.query(f"Period == '{sel_period}'")
+        
+        # 将MultiIndex转换为普通列，以便隐藏index时保留Metric和Period信息
+        query_board = query_board.reset_index()
 
         st.markdown(f"**{table_name}**")
 
@@ -98,10 +152,11 @@ def show_table(analyze_dict: Dict,sel_period:Union[str,int]) -> None:
             st.dataframe(
                 query_board.style.background_gradient(
                     cmap="RdYlGn_r", axis=1
-                ).format(precision=3)
+                ).format(precision=3),
+                hide_index=True,
             )
         else:
-            st.dataframe(query_board.style.format(precision=3))
+            st.dataframe(query_board.style.format(precision=3), hide_index=True)
 
 
 def mult_factor_report(loader: Loader) -> FactorAnalyzer:

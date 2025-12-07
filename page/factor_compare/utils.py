@@ -16,32 +16,37 @@ import plotly.graph_objects as go
 from analyzer.streamlit_analyze import FactorAnalyzer
 
 
-def merge_table(dfs: Dict, axis: int = 1) -> pd.DataFrame:
+def merge_table(dfs: Dict, sel_period:str, axis: int = 1) -> pd.DataFrame:
+    """
+    合并因子分析表格，始终保持Period为字符串格式
+    """
     new_df: List[pd.DataFrame] = []
     for k, df in dfs.items():
-        # 先按数字部分排序列名，保持原始列顺序
-        sorted_columns: pd.Index = sorted(df.columns, key=lambda x: int(re.search(r"\d+", str(x)).group()))
-        df: pd.DataFrame = df[sorted_columns]
+        try:
+            # 先按数字部分排序列名，保持原始列顺序
+            def sort_key(x):
+                match = re.search(r"(\d+)", str(x))
+                return int(match.group()) if match else 0
+            
+            sorted_columns = sorted(df.columns, key=sort_key)
+            df = df[sorted_columns]
+        except (TypeError, AttributeError):
+            # 如果排序失败，使用原始列顺序
+            pass
+            
         # 先把因子名作为第一层，多层列在 concat 后会 swap
         df.columns = pd.MultiIndex.from_product([[k], df.columns])
         new_df.append(df)
 
-    all_df: pd.DataFrame = pd.concat(new_df, axis=axis).swaplevel(axis=axis)
-
-    # 将 Period 层的字符串（如 "period_10"）转换为整数（10），然后按数值排序
-    level0 = all_df.columns.get_level_values(0)
-    level1 = all_df.columns.get_level_values(1)
     try:
-        level0_ints = [int(re.search(r"\d+", str(p)).group()) for p in level0]
-        tuples = list(zip(level0_ints, level1))
-        all_df.columns = pd.MultiIndex.from_tuples(tuples, names=["Period", "factorName"])
-        all_df = all_df.sort_index(axis=axis)
+        all_df: pd.DataFrame = pd.concat(new_df, axis=axis).swaplevel(axis=axis)
     except Exception:
-        # 若解析失败，退回原来的排序
-        all_df = all_df.sort_index(axis=axis)
-        all_df.columns.names = ["Period:", "factorName:"]
-
-    # 保持兼容旧的列名显示（可选）：如果需要显示原始字符串名，后续可映射回去
+        # 如果swaplevel失败，不进行swap
+        all_df: pd.DataFrame = pd.concat(new_df, axis=axis)
+    
+    all_df.columns.names = ["Period", "factorName"]
+    
+    # 不在这里排序，让调用方决定如何排序
     return all_df
 
 
@@ -154,7 +159,7 @@ def get_factor_board(analyze_dict: Dict) -> pd.DataFrame:
     - analyze_dict: 包含 FactorAnalyzer 对象的字典。
 
     返回:
-    - 汇总的 DataFrame。
+    - 汇总的 DataFrame，已按Period的数字部分排序。
     """
     dfs:Dict = {}
     for k, fa in analyze_dict.items():
