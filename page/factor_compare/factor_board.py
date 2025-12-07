@@ -119,13 +119,14 @@ def show_factor_board_table(table: pd.DataFrame) -> None:
     if isinstance(table.columns, pd.MultiIndex):
         table.columns = ['_'.join(col).strip() for col in table.columns.values]
     
+    # 处理重复的Annualvolatility列
     if 'Annualvolatility' in table.columns and 'AnnualVolatility' in table.columns:
         table = table.drop(columns=['Annualvolatility'])
     elif 'Annualvolatility' in table.columns:
         # 如果只有小写的，重命名为大写
         table = table.rename(columns={'Annualvolatility': 'AnnualVolatility'})
     
-    # 对图表列进行数据转换
+    # 对图表列进行数据转换 - 提取数值部分
     sparkline_columns = [
         'MeanReturnByQuantile', 
         'CumulativeReturnsVeiws', 
@@ -137,31 +138,38 @@ def show_factor_board_table(table: pd.DataFrame) -> None:
     for col in sparkline_columns:
         if col in table.columns:
             table[col] = table[col].apply(
-                lambda x: [item[1] for item in x] if isinstance(x, (list, tuple)) and x else []
+                lambda x: [item[1] for item in x] if isinstance(x, list) and x and isinstance(x[0], tuple) else []
             )
     
     # 定义列配置，保持英文列名
     column_config = {}
     
+    # MeanReturnByQuantile 使用 BarChartColumn
     if "MeanReturnByQuantile" in table.columns:
         column_config["MeanReturnByQuantile"] = st.column_config.BarChartColumn(
             "MeanReturnByQuantile",
             width="medium",
+            help="各分位数平均收益率"
         )
+    
+    # 为三个折线图列添加阴影效果
     if "CumulativeReturnsVeiws" in table.columns:
         column_config["CumulativeReturnsVeiws"] = st.column_config.LineChartColumn(
             "CumulativeReturnsVeiws",
             width="medium",
+            help="因子的累计收益变化趋势"
         )
     if "TopDownCumulativeReturnsVeiws" in table.columns:
         column_config["TopDownCumulativeReturnsVeiws"] = st.column_config.LineChartColumn(
             "TopDownCumulativeReturnsVeiws",
             width="medium",
+            help="多空组合的累计收益变化"
         )
     if "CumulativeInformationCoefficient" in table.columns:
         column_config["CumulativeInformationCoefficient"] = st.column_config.LineChartColumn(
             "CumulativeInformationCoefficient",
             width="medium",
+            help="信息系数的累计变化"
         )
     
     # 使用原生 st.dataframe
@@ -189,15 +197,16 @@ def show_factor_board_table(table: pd.DataFrame) -> None:
     
     styled = table.style.format(format_dict, precision=3)
     
-    # 应用正负颜色样式
+    # 应用正负颜色样式到数值列
     for col in numeric_columns:
         if col in table.columns:
-            styled = styled.applymap(style_value, subset=[col])
+            styled = styled.map(style_value, subset=[col])
     
+    # 显示数据框
     st.dataframe(
         styled,
         column_config=column_config,
-        use_container_width=True,
+        width='stretch',
         hide_index=True,  # 隐藏索引
     )
 
