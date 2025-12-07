@@ -106,204 +106,105 @@ cellStyle = JsCode(
     }"""
 )
 
-
 def show_factor_board_table(table: pd.DataFrame) -> None:
     """
-    小数:numberFormatter-三位小数
-    百分数:percentageFormatter
-    cellStyle:大于0为红色 小于0为绿色
-
+    用 Streamlit 原生组件替代 AG Grid
+    只扁平化表头，保持英文列名和现有数值格式
     """
-
-    gridOptions = {
-        # 'domLayout': 'normal',
-        "columnDefs": [
-            {"field": "FactorName", "minWidth": 150, "suppressMovable": "true"},
-            {
-                "headerName": "Factor Return",
-                "children": [
-                    {
-                        "field": "AnnualVolatility",
-                        "minWidth": 50,
-                        "cellDataType": "number",
-                        "suppressMovable": "true",
-                        "valueFormatter": percentageFormatter,
-                        "cellStyle": cellStyle,
-                        "sortable": "true",
-                    },
-                    {
-                        "field": "CumReturn",
-                        "minWidth": 80,
-                        "cellDataType": "number",
-                        "suppressMovable": "true",
-                        "sortable": "true",
-                        "valueFormatter": percentageFormatter,
-                        "cellStyle": cellStyle,
-                    },
-                    {
-                        "field": "AnnualReturn",
-                        "minWidth": 80,
-                        "cellDataType": "number",
-                        "suppressMovable": "true",
-                        "sortable": "true",
-                        "valueFormatter": percentageFormatter,
-                        "cellStyle": cellStyle,
-                    },
-                    {
-                        "field": "MaxDrawdown",
-                        "minWidth": 80,
-                        "cellDataType": "number",
-                        "suppressMovable": "true",
-                        "sortable": "true",
-                        "valueFormatter": percentageFormatter,
-                        "cellStyle": cellStyle,
-                    },
-                    {
-                        "field": "SharpeRatio",
-                        "minWidth": 50,
-                        "cellDataType": "number",
-                        "suppressMovable": "true",
-                        "sortable": "true",
-                        "valueFormatter": numberFormatter,
-                        "cellStyle": cellStyle,
-                    },
-                ],
-            },
-            {
-                "headerName": "Factor Metrics",
-                "children": [
-                    {
-                        "field": "IR",
-                        "minWidth": 40,
-                        "cellDataType": "number",
-                        "suppressMovable": "true",
-                        "sortable": "true",
-                        "valueFormatter": numberFormatter,
-                        "cellStyle": cellStyle,
-                    },
-                    {
-                        "field": "IC Mean",
-                        "minWidth": 40,
-                        "cellDataType": "number",
-                        "suppressMovable": "true",
-                        "sortable": "true",
-                        "valueFormatter": numberFormatter,
-                        "cellStyle": cellStyle,
-                    },
-                ],
-            },
-            {
-                "headerName": "Trend",
-                "children": [
-                    {
-                        "field": "MeanReturnByQuantile",
-                        "minWidth": 150,
-                        "cellRenderer": "agSparklineCellRenderer",
-                        "suppressMovable": "true",
-                        "cellRendererParams": {
-                            "sparklineOptions": {
-                                "type": "column",
-                                "column": {"width": 2, "stroke": "rgb(79, 129, 189)"},
-                                "axis": {"type": "category"},
-                                "formatter": columnFormatter,
-                                "tooltip": {
-                                    "renderer": columnsTooltipRenderer,
-                                },
-                            },
-                        },
-                    },
-                    {
-                        "field": "CumulativeReturnsVeiws",
-                        "minWidth": 250,
-                        "cellRenderer": "agSparklineCellRenderer",
-                        "suppressMovable": "true",
-                        "cellRendererParams": {
-                            "sparklineOptions": {
-                                "type": "area",
-                                "line": {"stroke": "#ff5357", "strokeWidth": 1},
-                                "fill": "rgba(231,0,0, 0.3)",
-                                "axis": {
-                                    "type": "category",
-                                    "stroke": "rgb(204, 204, 235)",
-                                },
-                                "tooltip": {
-                                    "renderer": lineTooltipRenderer,
-                                },
-                                "padding": {
-                                    "top": 5,
-                                    "right": 5,
-                                    "bottom": 5,
-                                    "left": 5,
-                                },
-                                "marker": {
-                                    "formatter": lineMarkerFormatter,
-                                },
-                            },
-                        },
-                    },
-                    {
-                        "field": "TopDownCumulativeReturnsVeiws",
-                        "minWidth": 250,
-                        "cellRenderer": "agSparklineCellRenderer",
-                        "suppressMovable": "true",
-                        "cellRendererParams": {
-                            "sparklineOptions": {
-                                "type": "area",
-                                "tooltip": {
-                                    "renderer": lineTooltipRenderer,
-                                },
-                                "line": {"stroke": "rgb(77,89,185)", "strokeWidth": 1},
-                                "fill": "rgba(77,89,185, 0.3)",
-                                "axis": {
-                                    "type": "category",
-                                    "stroke": "rgb(204, 204, 235)",
-                                },
-                            }
-                        },
-                    },
-                    {
-                        "field": "CumulativeInformationCoefficient",
-                        "minWidth": 250,
-                        "cellRenderer": "agSparklineCellRenderer",
-                        "suppressMovable": "true",
-                        "cellRendererParams": {
-                            "sparklineOptions": {
-                                "type": "area",
-                                "tooltip": {
-                                    "renderer": lineTooltipRenderer,
-                                },
-                                "line": {
-                                    "stroke": "rgb(107, 174, 213)",
-                                    "strokeWidth": 1,
-                                },
-                                "fill": "rgba(107, 174, 213, 0.3)",
-                                "axis": {
-                                    "type": "category",
-                                    "stroke": "rgb(204, 204, 235)",
-                                },
-                            }
-                        },
-                    },
-                ],
-            },
-        ]
-    }
-
-    AgGrid(
-        table,
-        gridOptions=gridOptions,
-        width="100%",
-        fit_columns_on_grid_load=True,
-        allow_unsafe_jscode=True,
-        enable_enterprise_modules=True,
+    
+    # 重置索引，去掉索引列
+    table = table.reset_index(drop=True)
+    
+    # 如果已经是多层索引，先扁平化
+    if isinstance(table.columns, pd.MultiIndex):
+        table.columns = ['_'.join(col).strip() for col in table.columns.values]
+    
+    if 'Annualvolatility' in table.columns and 'AnnualVolatility' in table.columns:
+        table = table.drop(columns=['Annualvolatility'])
+    elif 'Annualvolatility' in table.columns:
+        # 如果只有小写的，重命名为大写
+        table = table.rename(columns={'Annualvolatility': 'AnnualVolatility'})
+    
+    # 对图表列进行数据转换
+    sparkline_columns = [
+        'MeanReturnByQuantile', 
+        'CumulativeReturnsVeiws', 
+        'TopDownCumulativeReturnsVeiws', 
+        'CumulativeInformationCoefficient'
+    ]
+    
+    # 提取数值部分，只处理存在的列
+    for col in sparkline_columns:
+        if col in table.columns:
+            table[col] = table[col].apply(
+                lambda x: [item[1] for item in x] if isinstance(x, (list, tuple)) and x else []
+            )
+    
+    # 定义列配置，保持英文列名
+    column_config = {}
+    
+    if "MeanReturnByQuantile" in table.columns:
+        column_config["MeanReturnByQuantile"] = st.column_config.BarChartColumn(
+            "MeanReturnByQuantile",
+            width="medium",
+        )
+    if "CumulativeReturnsVeiws" in table.columns:
+        column_config["CumulativeReturnsVeiws"] = st.column_config.LineChartColumn(
+            "CumulativeReturnsVeiws",
+            width="medium",
+        )
+    if "TopDownCumulativeReturnsVeiws" in table.columns:
+        column_config["TopDownCumulativeReturnsVeiws"] = st.column_config.LineChartColumn(
+            "TopDownCumulativeReturnsVeiws",
+            width="medium",
+        )
+    if "CumulativeInformationCoefficient" in table.columns:
+        column_config["CumulativeInformationCoefficient"] = st.column_config.LineChartColumn(
+            "CumulativeInformationCoefficient",
+            width="medium",
+        )
+    
+    # 使用原生 st.dataframe
+    st.markdown("**因子看板**")
+    
+    # 定义样式函数：正负数颜色
+    def style_value(val):
+        if isinstance(val, (int, float)):
+            if val > 0:
+                return "color: red"
+            elif val < 0:
+                return "color: green"
+        return ""
+    
+    # 构建样式，保持现有数值格式
+    format_dict = {}
+    numeric_columns = [
+        "AnnualVolatility", "CumReturn", "AnnualReturn", 
+        "MaxDrawdown", "SharpeRatio", "IR", "IC Mean"
+    ]
+    
+    for col in numeric_columns:
+        if col in table.columns:
+            format_dict[col] = "{:.3%}"
+    
+    styled = table.style.format(format_dict, precision=3)
+    
+    # 应用正负颜色样式
+    for col in numeric_columns:
+        if col in table.columns:
+            styled = styled.applymap(style_value, subset=[col])
+    
+    st.dataframe(
+        styled,
+        column_config=column_config,
+        use_container_width=True,
+        hide_index=True,  # 隐藏索引
     )
-
 
 def icon(x, class_=None):
     bi = f"bi bi-{x}"
     bi = bi + " " + class_ if class_ is not None else bi
     return f'<i class="{bi}"></i>'
-
 
 def board_table():
     
@@ -322,7 +223,7 @@ def board_table():
         """,
         icon="❗️"
     )
-    test_df: pd.DataFrame = pd.read_pickle("data/factor_board.pkl").reset_index()
+    test_df: pd.DataFrame = pd.read_pickle("data/factor_board.pkl")
     period = st.selectbox("选择周期", ("period_1", "period_5", "period_10"), index=0)
     slice_df = test_df.query("Period == @period")
     show_factor_board_table(slice_df)

@@ -110,14 +110,14 @@ def highlight_by_group(df: pd.DataFrame):
 
 #     metric_df: pd.DataFrame = pd.DataFrame(
 #         columns=[
-#             "Annualvolatility",
+#             "AnnualVolatility",
 #             "CumReturn",
 #             "AnnualReturn",
 #             "MaxDrawdown",
 #             "SharpeRatio",
 #         ]
 #     )
-#     metric_df["Annualvolatility"] = factor_returns.apply(ep.annual_volatility)
+#     metric_df["AnnualVolatility"] = factor_returns.apply(ep.annual_volatility)
 #     metric_df["CumReturn"] = getattr(fa, method_dict[method][1]).iloc[-1]
 #     metric_df["AnnualReturn"] = factor_returns.apply(ep.annual_return)
 #     metric_df["MaxDrawdown"] = factor_returns.apply(ep.max_drawdown)
